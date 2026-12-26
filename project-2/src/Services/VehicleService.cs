@@ -1,6 +1,6 @@
 namespace CarRentalApp;
 
-class VehicleManager : IVehicleService
+class VehicleService : IVehicleService
 {
     private List<Vehicle> vehicles = new List<Vehicle>();
 
