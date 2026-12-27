@@ -5,7 +5,8 @@ class Program
     static void Main(string[] args)
     {
         IVehicleService vehicleService = new VehicleService();
-        MainMenu mainMenu = new MainMenu(vehicleService);
+        IRentalService rentalService = new RentalService();
+        MainMenu mainMenu = new MainMenu(vehicleService, rentalService);
 
         mainMenu.Show();
     }

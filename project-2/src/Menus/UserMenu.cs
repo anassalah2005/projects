@@ -4,29 +4,37 @@ public class UserMenu
 {
     private readonly User _user;
     private readonly IVehicleService _vehicleService;
+    private readonly IRentalService _rentalService;
 
-    public UserMenu(User user, IVehicleService vehicleService)
+    public UserMenu(User user, IVehicleService vehicleService, IRentalService rentalService)
     {
         _user = user;
         _vehicleService = vehicleService;
+        _rentalService = rentalService;
     }
 
     public void Show()
     {
         bool running = true;
 
-        while (running)
+        do
         {
             Console.WriteLine("\n===== CUSTOMER MENU =====");
-            Console.WriteLine("1. Display Available Vehicles");
+            Console.WriteLine("1. Display All Vehicles");
             Console.WriteLine("2. Rent a Vehicle");
             Console.WriteLine("3. Enquire About Rental Price");
             Console.WriteLine("4. Display My Rented Vehicles");
             Console.WriteLine("5. Exit");
-
             Console.Write("Choose an option: ");
 
-            if (!int.TryParse(Console.ReadLine(), out int choice))
+            string? input = Console.ReadLine();
+
+            if (input == null)
+            {
+                break;
+            }
+
+            if (!int.TryParse(input, out int choice))
             {
                 Console.WriteLine("Invalid input!");
                 continue;
@@ -39,15 +47,15 @@ public class UserMenu
                     break;
 
                 case 2:
-                    _user.RentVehicle(_vehicleService);
+                    RentVehicle();
                     break;
 
                 case 3:
-                    _user.PriceEnquire(_vehicleService);
+                    ShowPrice();
                     break;
 
                 case 4:
-                    _user.displayRentedVehicles();
+                    ShowRentedVehicles();
                     break;
 
                 case 5:
@@ -59,6 +67,88 @@ public class UserMenu
                     Console.WriteLine("Invalid choice!");
                     break;
             }
+        } while (running);
+    }
+
+    private void RentVehicle()
+    {
+        Vehicle? vehicle = AskForVehicle();
+
+        if (vehicle == null)
+        {
+            return;
         }
+
+        if (vehicle.Status != VehicleStatus.Available)
+        {
+            Console.WriteLine("Vehicle is not available for rent.");
+            return;
+        }
+
+        if (!TryAskForDays(out int days))
+        {
+            return;
+        }
+
+        if (_rentalService.TryRent(_user, vehicle, days, out double cost))
+        {
+            Console.WriteLine($"Vehicle rented successfully! Total cost: ${cost}");
+        }
+    }
+
+    private void ShowPrice()
+    {
+        Vehicle? vehicle = AskForVehicle();
+
+        if (vehicle == null || !TryAskForDays(out int days))
+        {
+            return;
+        }
+
+        double cost = _rentalService.CalculateCost(vehicle, days);
+        Console.WriteLine($"Estimated rental cost for {days} days: ${cost}");
+    }
+
+    private void ShowRentedVehicles()
+    {
+        if (_user.RentedVehicles.Count == 0)
+        {
+            Console.WriteLine("No vehicles rented.");
+            return;
+        }
+
+        Console.WriteLine("Rented Vehicles:");
+
+        foreach (Vehicle vehicle in _user.RentedVehicles)
+        {
+            vehicle.DisplayInfo();
+        }
+    }
+
+    private Vehicle? AskForVehicle()
+    {
+        Console.Write("Enter the vehicle ID or name: ");
+        string search = Console.ReadLine() ?? "";
+        Vehicle? vehicle = _vehicleService.FindVehicle(search);
+
+        if (vehicle == null)
+        {
+            Console.WriteLine("Vehicle not found!");
+        }
+
+        return vehicle;
+    }
+
+    private bool TryAskForDays(out int days)
+    {
+        Console.Write("Enter number of rental days: ");
+
+        if (!int.TryParse(Console.ReadLine(), out days) || days <= 0)
+        {
+            Console.WriteLine("Please enter a valid number of days.");
+            return false;
+        }
+
+        return true;
     }
 }

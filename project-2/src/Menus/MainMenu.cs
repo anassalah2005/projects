@@ -3,11 +3,13 @@ namespace CarRentalApp;
 public class MainMenu
 {
     private readonly IVehicleService _vehicleService;
+    private readonly IRentalService _rentalService;
     private readonly ManagerMenu _managerMenu;
 
-    public MainMenu(IVehicleService vehicleService)
+    public MainMenu(IVehicleService vehicleService, IRentalService rentalService)
     {
         _vehicleService = vehicleService;
+        _rentalService = rentalService;
         _managerMenu = new ManagerMenu(vehicleService);
     }
 
@@ -90,7 +92,7 @@ public class MainMenu
 
         Console.WriteLine($"\nWelcome, {user.Name}!");
 
-        UserMenu customerMenu = new UserMenu(user, _vehicleService);
+        UserMenu customerMenu = new UserMenu(user, _vehicleService, _rentalService);
         customerMenu.Show();
     }
 }
