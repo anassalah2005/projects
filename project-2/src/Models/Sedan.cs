@@ -4,8 +4,8 @@ public class Sedan : Vehicle
 {
     public int NumberOfDoors { get; private set; }
 
-    public Sedan(string name, decimal pricePerDay, int numberOfDoors)
-        : base(name, pricePerDay)
+    public Sedan(string plateNumber, string name, decimal pricePerDay, int numberOfDoors)
+        : base(plateNumber, name, pricePerDay)
     {
         if (numberOfDoors <= 0)
         {

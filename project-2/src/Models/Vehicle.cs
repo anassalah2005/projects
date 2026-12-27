@@ -5,12 +5,13 @@ public abstract class Vehicle
     private static int _nextId = 1;
 
     public int ID { get; private set; }
+    public string PlateNumber { get; private set; }
     public string Name { get; private set; }
     public decimal PricePerDay { get; private set; }
     public VehicleStatus Status { get; private set; }
 
-    protected Vehicle(string name, decimal pricePerDay)
-    {
+    protected Vehicle(string name, string plateNumber, decimal pricePerDay)
+    { 
         if (string.IsNullOrWhiteSpace(name))
         {
             throw new ArgumentException("Vehicle name cannot be empty.");
@@ -20,8 +21,14 @@ public abstract class Vehicle
         {
             throw new ArgumentException("Price per day must be positive.");
         }
+        if (string.IsNullOrWhiteSpace(plateNumber))
+        {
+            throw new ArgumentException("Plate number cannot be empty.");
+        }
+
 
         ID = _nextId++;
+        PlateNumber = plateNumber;
         Name = name;
         PricePerDay = pricePerDay;
         Status = VehicleStatus.Available;
@@ -40,6 +47,7 @@ public abstract class Vehicle
     public virtual void DisplayInfo()
     {
         Console.WriteLine($"ID: {ID}");
+        Console.WriteLine($"Plate number: {PlateNumber}");
         Console.WriteLine($"Name: {Name}");
         Console.WriteLine($"Status: {Status}");
         Console.WriteLine($"Price per day: {PricePerDay}");

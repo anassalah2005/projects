@@ -9,6 +9,13 @@ public class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
     {
         builder.HasKey(v => v.ID);
 
+        builder.Property(v => v.PlateNumber)
+            .IsRequired()
+            .HasMaxLength(15);
+
+        builder.HasIndex(v => v.PlateNumber)
+            .IsUnique();
+
         builder.Property(v => v.Name)
             .IsRequired()
             .HasMaxLength(100);

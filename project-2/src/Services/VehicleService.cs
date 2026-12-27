@@ -20,6 +20,21 @@ class VehicleService : IVehicleService
             return;
         }
 
+        Console.Write("Enter plate number: ");
+        string plateNumber = (Console.ReadLine() ?? "").Trim().ToUpper();
+
+        if (plateNumber.Length == 0 || plateNumber.Length > 15)
+        {
+            Console.WriteLine("Plate number must be 1 to 15 characters.");
+            return;
+        }
+
+        if (vehicles.Any(v => v.PlateNumber == plateNumber))
+        {
+            Console.WriteLine("This plate number already exists.");
+            return;
+        }
+
         Console.Write("Enter vehicle name: ");
         string name = Console.ReadLine();
 
@@ -49,7 +64,7 @@ class VehicleService : IVehicleService
                 return;
             }
 
-            vehicle = new Sedan(name, price, doors);
+            vehicle = new Sedan(plateNumber, name, price, doors);
         }
         else
         {
@@ -62,7 +77,7 @@ class VehicleService : IVehicleService
                 return;
             }
 
-            vehicle = new SUV(name, price, answer == "y");
+            vehicle = new SUV(plateNumber, name, price, answer == "y");
         }
 
         if (vehicles.Any(existingVehicle => existingVehicle.ID == vehicle.ID))

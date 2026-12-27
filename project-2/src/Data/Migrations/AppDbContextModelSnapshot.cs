@@ -34,6 +34,11 @@ namespace CarRentalApp.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("PlateNumber")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
+
                     b.Property<decimal>("PricePerDay")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
@@ -51,6 +56,9 @@ namespace CarRentalApp.Data.Migrations
                     b.HasKey("ID");
 
                     b.HasIndex("Name");
+
+                    b.HasIndex("PlateNumber")
+                        .IsUnique();
 
                     b.ToTable("Vehicles");
 
