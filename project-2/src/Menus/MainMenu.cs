@@ -63,36 +63,51 @@ public class MainMenu
 
     private void ShowCustomerMenu()
     {
-        Console.Write("Enter your SSN: ");
+        string? nationalId = Ask("Enter your national ID: ", User.IsValidNationalId,
+            "National ID must be 14 digits.");
 
-        if (!int.TryParse(Console.ReadLine(), out int ssn))
+        if (nationalId == null)
         {
-            Console.WriteLine("Invalid SSN.");
             return;
         }
 
-        Console.Write("Enter your name: ");
-        string? name = Console.ReadLine();
+        string? name = Ask("Enter your name: ", User.IsValidName,
+            "Name cannot be empty.");
 
-        if (string.IsNullOrWhiteSpace(name))
+        if (name == null)
         {
-            Console.WriteLine("Name cannot be empty.");
             return;
         }
 
-        Console.Write("Enter your phone number: ");
+        string? phoneNumber = Ask("Enter your phone number: ", User.IsValidPhoneNumber,
+            "Phone number must be 11 digits and start with 01.");
 
-        if (!int.TryParse(Console.ReadLine(), out int phoneNumber))
+        if (phoneNumber == null)
         {
-            Console.WriteLine("Invalid phone number.");
             return;
         }
 
-        User user = new User(ssn, name, phoneNumber);
+        User user = new User(nationalId, name, phoneNumber);
 
         Console.WriteLine($"\nWelcome, {user.Name}!");
 
         UserMenu customerMenu = new UserMenu(user, _vehicleService, _rentalService);
         customerMenu.Show();
+    }
+
+    private static string? Ask(string question, Func<string, bool> isValid, string error)
+    {
+        while (true)
+        {
+            Console.Write(question);
+            string? input = Console.ReadLine()?.Trim();
+
+            if (input == null || isValid(input))
+            {
+                return input;
+            }
+
+            Console.WriteLine(error);
+        }
     }
 }

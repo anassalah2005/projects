@@ -2,28 +2,22 @@ namespace CarRentalApp;
 
 public class User
 {
-    private int _ssn;
-    private string _name;
-    private int _phoneNumber;
     private readonly List<Vehicle> _rentedVehicles = new List<Vehicle>();
 
-    public User(int ssn, string name, int phoneNumber)
-    {
-        _ssn = ssn;
-        _name = name;
-        _phoneNumber = phoneNumber;
-    }
+    public string NationalId { get; private set; }
+    public string Name { get; private set; }
+    public string PhoneNumber { get; private set; }
 
-    public string Name
+    public User(string nationalId, string name, string phoneNumber)
     {
-        get { return _name; }
-        set { _name = value; }
-    }
+        if (!IsValidNationalId(nationalId) || !IsValidName(name) || !IsValidPhoneNumber(phoneNumber))
+        {
+            throw new ArgumentException("Invalid customer data.");
+        }
 
-    public int PhoneNumber
-    {
-        get { return _phoneNumber; }
-        set { _phoneNumber = value; }
+        NationalId = nationalId;
+        Name = name;
+        PhoneNumber = phoneNumber;
     }
 
     public IReadOnlyList<Vehicle> RentedVehicles
@@ -34,5 +28,20 @@ public class User
     public void AddRentedVehicle(Vehicle vehicle)
     {
         _rentedVehicles.Add(vehicle);
+    }
+
+    public static bool IsValidNationalId(string value)
+    {
+        return value.Length == 14 && value.All(char.IsAsciiDigit);
+    }
+
+    public static bool IsValidName(string value)
+    {
+        return !string.IsNullOrWhiteSpace(value);
+    }
+
+    public static bool IsValidPhoneNumber(string value)
+    {
+        return value.Length == 11 && value.StartsWith("01") && value.All(char.IsAsciiDigit);
     }
 }
