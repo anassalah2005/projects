@@ -1,27 +1,19 @@
 namespace CarRentalApp;
 
-class SUV : Vehicle
+public class SUV : Vehicle
 {
-    private double _pricePerDay;
-    private bool _fourWheelDrive;
+    public bool FourWheelDrive { get; private set; }
 
-    public SUV(string name, double price, bool fourWheelDrive)
-        : base(name)
+    public SUV(string name, decimal pricePerDay, bool fourWheelDrive)
+        : base(name, pricePerDay)
     {
-        _pricePerDay = price;
-        _fourWheelDrive = fourWheelDrive;
-    }
-
-    public override double CalculateRentalCost(int days)
-    {
-        return _pricePerDay * days;
+        FourWheelDrive = fourWheelDrive;
     }
 
     public override void DisplayInfo()
     {
         base.DisplayInfo();
-        Console.WriteLine($"Type: SUV");
-        Console.WriteLine($"Price per day: {_pricePerDay}");
-        Console.WriteLine($"Four-wheel drive: {_fourWheelDrive}");
+        Console.WriteLine("Type: SUV");
+        Console.WriteLine($"Four-wheel drive: {FourWheelDrive}");
     }
 }

@@ -90,7 +90,7 @@ public class UserMenu
             return;
         }
 
-        if (_rentalService.TryRent(_user, vehicle, days, out double cost))
+        if (_rentalService.TryRent(_user, vehicle, days, out decimal cost))
         {
             Console.WriteLine($"Vehicle rented successfully! Total cost: ${cost}");
         }
@@ -105,7 +105,7 @@ public class UserMenu
             return;
         }
 
-        double cost = _rentalService.CalculateCost(vehicle, days);
+        decimal cost = _rentalService.CalculateCost(vehicle, days);
         Console.WriteLine($"Estimated rental cost for {days} days: ${cost}");
     }
 

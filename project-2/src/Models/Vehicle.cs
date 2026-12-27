@@ -1,45 +1,47 @@
-
 namespace CarRentalApp;
 
 public abstract class Vehicle
 {
-    private static int autoIncrementID = 1;
-    public int _id;
-    private string _name;
-    private VehicleStatus _status;
+    private static int _nextId = 1;
 
-    public int ID
-    {
-        get { return _id; }
-    }
-    public string Name
-    {
+    public int ID { get; private set; }
+    public string Name { get; private set; }
+    public decimal PricePerDay { get; private set; }
+    public VehicleStatus Status { get; private set; }
 
-        get { return _name; }
-    }
-    public VehicleStatus Status
+    protected Vehicle(string name, decimal pricePerDay)
     {
-        get { return _status; }
-    }
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            throw new ArgumentException("Vehicle name cannot be empty.");
+        }
 
-    protected Vehicle(string name)
-    {
-        _id = autoIncrementID++;
-        _name = name;
-        _status = VehicleStatus.Available;
+        if (pricePerDay <= 0)
+        {
+            throw new ArgumentException("Price per day must be positive.");
+        }
+
+        ID = _nextId++;
+        Name = name;
+        PricePerDay = pricePerDay;
+        Status = VehicleStatus.Available;
     }
 
     public void ChangeStatus(VehicleStatus status)
     {
-        _status = status;
+        Status = status;
     }
 
-    public abstract double CalculateRentalCost(int days);
+    public virtual decimal CalculateRentalCost(int days)
+    {
+        return PricePerDay * days;
+    }
 
     public virtual void DisplayInfo()
     {
         Console.WriteLine($"ID: {ID}");
         Console.WriteLine($"Name: {Name}");
         Console.WriteLine($"Status: {Status}");
+        Console.WriteLine($"Price per day: {PricePerDay}");
     }
 }

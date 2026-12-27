@@ -31,7 +31,7 @@ class VehicleService : IVehicleService
 
         Console.Write("Enter price per day: ");
 
-        if (!double.TryParse(Console.ReadLine(), out double price) || price <= 0)
+        if (!decimal.TryParse(Console.ReadLine(), out decimal price) || price <= 0)
         {
             Console.WriteLine("Please enter a valid positive price.");
             return;

@@ -1,27 +1,24 @@
 namespace CarRentalApp;
 
-class Sedan : Vehicle
+public class Sedan : Vehicle
 {
-    private double _pricePerDay;
-    private int _numberOfDoors;
+    public int NumberOfDoors { get; private set; }
 
-    public Sedan(string name, double price, int doors)
-        : base(name)
+    public Sedan(string name, decimal pricePerDay, int numberOfDoors)
+        : base(name, pricePerDay)
     {
-        _pricePerDay = price;
-        _numberOfDoors = doors;
-    }
+        if (numberOfDoors <= 0)
+        {
+            throw new ArgumentException("Number of doors must be positive.");
+        }
 
-    public override double CalculateRentalCost(int days)
-    {
-        return _pricePerDay * days;
+        NumberOfDoors = numberOfDoors;
     }
 
     public override void DisplayInfo()
     {
         base.DisplayInfo();
-        Console.WriteLine($"Type: Sedan");
-        Console.WriteLine($"Price per day: {_pricePerDay}");
-        Console.WriteLine($"Number of doors: {_numberOfDoors}");
+        Console.WriteLine("Type: Sedan");
+        Console.WriteLine($"Number of doors: {NumberOfDoors}");
     }
 }
