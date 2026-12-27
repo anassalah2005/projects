@@ -5,6 +5,8 @@ namespace CarRentalApp;
 public class AppDbContext : DbContext
 {
     public DbSet<Vehicle> Vehicles { get; set; }
+    public DbSet<User> Customers { get; set; }
+    public DbSet<Rental> Rentals { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {

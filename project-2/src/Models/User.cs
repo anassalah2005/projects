@@ -3,7 +3,7 @@ namespace CarRentalApp;
 public class User
 {
     private readonly List<Vehicle> _rentedVehicles = new List<Vehicle>();
-
+    public int ID { get; private set; }
     public string NationalId { get; private set; }
     public string Name { get; private set; }
     public string PhoneNumber { get; private set; }
