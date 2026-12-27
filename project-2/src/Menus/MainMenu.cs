@@ -13,7 +13,7 @@ public class MainMenu
         _managerMenu = new ManagerMenu(vehicleService);
     }
 
-    public void Show()
+    public async Task ShowAsync()
     {
         bool running = true;
 
@@ -41,12 +41,12 @@ public class MainMenu
             switch (signin)
             {
                 case 1:
-                    ShowCustomerMenu();
+                    await ShowCustomerMenuAsync();
                     break;
 
                 case 2:
                     Console.WriteLine("\nWelcome Manager!");
-                    _managerMenu.Show();
+                    await _managerMenu.ShowAsync();
                     break;
 
                 case 3:
@@ -61,53 +61,25 @@ public class MainMenu
         } while (running);
     }
 
-    private void ShowCustomerMenu()
+    private async Task ShowCustomerMenuAsync()
     {
-        string? nationalId = Ask("Enter your national ID: ", User.IsValidNationalId,
-            "National ID must be 14 digits.");
+        string? nationalId = InputHelper.Ask("Enter your national ID: ",
+            User.IsValidNationalId, "National ID must be 14 digits.");
+        if (nationalId == null) return;
 
-        if (nationalId == null)
-        {
-            return;
-        }
+        string? name = InputHelper.Ask("Enter your name: ",
+            User.IsValidName, "Name cannot be empty.");
+        if (name == null) return;
 
-        string? name = Ask("Enter your name: ", User.IsValidName,
-            "Name cannot be empty.");
-
-        if (name == null)
-        {
-            return;
-        }
-
-        string? phoneNumber = Ask("Enter your phone number: ", User.IsValidPhoneNumber,
-            "Phone number must be 11 digits and start with 01.");
-
-        if (phoneNumber == null)
-        {
-            return;
-        }
+        string? phoneNumber = InputHelper.Ask("Enter your phone number: ",
+            User.IsValidPhoneNumber, "Phone number must be 11 digits and start with 01.");
+        if (phoneNumber == null) return;
 
         User user = new User(nationalId, name, phoneNumber);
 
         Console.WriteLine($"\nWelcome, {user.Name}!");
 
         UserMenu customerMenu = new UserMenu(user, _vehicleService, _rentalService);
-        customerMenu.Show();
-    }
-
-    private static string? Ask(string question, Func<string, bool> isValid, string error)
-    {
-        while (true)
-        {
-            Console.Write(question);
-            string? input = Console.ReadLine()?.Trim();
-
-            if (input == null || isValid(input))
-            {
-                return input;
-            }
-
-            Console.WriteLine(error);
-        }
+        await customerMenu.ShowAsync();
     }
 }

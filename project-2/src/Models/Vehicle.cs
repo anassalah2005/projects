@@ -2,7 +2,6 @@ namespace CarRentalApp;
 
 public abstract class Vehicle
 {
-    private static int _nextId = 1;
 
     public int ID { get; private set; }
     public string PlateNumber { get; private set; }
@@ -27,7 +26,7 @@ public abstract class Vehicle
         }
 
 
-        ID = _nextId++;
+        
         PlateNumber = plateNumber;
         Name = name;
         PricePerDay = pricePerDay;

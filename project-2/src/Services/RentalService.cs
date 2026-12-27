@@ -7,18 +7,21 @@ public class RentalService : IRentalService
         return vehicle.CalculateRentalCost(days);
     }
 
-    public bool TryRent(User customer, Vehicle vehicle, int days, out decimal cost)
+    public async Task<decimal?> RentAsync(User customer, int vehicleId, int days)
     {
-        cost = 0;
+        using var context = new AppDbContext();
 
-        if (vehicle.Status != VehicleStatus.Available || days <= 0)
+        Vehicle? vehicle = await context.Vehicles.FindAsync(vehicleId);
+
+        if (vehicle == null || vehicle.Status != VehicleStatus.Available || days <= 0)
         {
-            return false;
+            return null;
         }
 
-        cost = CalculateCost(vehicle, days);
         vehicle.ChangeStatus(VehicleStatus.Rented);
+        await context.SaveChangesAsync();
+
         customer.AddRentedVehicle(vehicle);
-        return true;
+        return CalculateCost(vehicle, days);
     }
 }

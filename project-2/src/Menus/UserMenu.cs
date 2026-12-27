@@ -13,7 +13,7 @@ public class UserMenu
         _rentalService = rentalService;
     }
 
-    public void Show()
+    public async Task ShowAsync()
     {
         bool running = true;
 
@@ -24,7 +24,7 @@ public class UserMenu
             Console.WriteLine("2. Rent a Vehicle");
             Console.WriteLine("3. Enquire About Rental Price");
             Console.WriteLine("4. Display My Rented Vehicles");
-            Console.WriteLine("5. Exit");
+            Console.WriteLine("5. Back");
             Console.Write("Choose an option: ");
 
             string? input = Console.ReadLine();
@@ -42,42 +42,38 @@ public class UserMenu
 
             switch (choice)
             {
-                case 1:
-                    _vehicleService.DisplayVehicles();
-                    break;
-
-                case 2:
-                    RentVehicle();
-                    break;
-
-                case 3:
-                    ShowPrice();
-                    break;
-
-                case 4:
-                    ShowRentedVehicles();
-                    break;
-
-                case 5:
-                    running = false;
-                    Console.WriteLine("Exiting customer menu...");
-                    break;
-
-                default:
-                    Console.WriteLine("Invalid choice!");
-                    break;
+                case 1: await ShowVehiclesAsync(); break;
+                case 2: await RentVehicleAsync(); break;
+                case 3: await ShowPriceAsync(); break;
+                case 4: ShowRentedVehicles(); break;
+                case 5: running = false; break;
+                default: Console.WriteLine("Invalid choice!"); break;
             }
         } while (running);
     }
 
-    private void RentVehicle()
+    private async Task ShowVehiclesAsync()
     {
-        Vehicle? vehicle = AskForVehicle();
+        List<Vehicle> vehicles = await _vehicleService.GetAllAsync();
 
-        if (vehicle == null)
+        if (vehicles.Count == 0)
         {
-            return;
+            Console.WriteLine("No vehicles available.");
         }
+
+        foreach (Vehicle vehicle in vehicles)
+        {
+            Console.WriteLine();
+            vehicle.DisplayInfo();
+        }
+
+        InputHelper.Pause();
+    }
+
+    private async Task RentVehicleAsync()
+    {
+        Vehicle? vehicle = await AskForVehicleAsync();
+        if (vehicle == null) return;
 
         if (vehicle.Status != VehicleStatus.Available)
         {
@@ -85,27 +81,25 @@ public class UserMenu
             return;
         }
 
-        if (!TryAskForDays(out int days))
-        {
-            return;
-        }
+        int? days = InputHelper.AskPositiveInt("Number of rental days: ");
+        if (days == null) return;
 
-        if (_rentalService.TryRent(_user, vehicle, days, out decimal cost))
-        {
-            Console.WriteLine($"Vehicle rented successfully! Total cost: ${cost}");
-        }
+        decimal? cost = await _rentalService.RentAsync(_user, vehicle.ID, days.Value);
+
+        Console.WriteLine(cost == null
+            ? "Vehicle is not available for rent."
+            : $"Vehicle rented successfully! Total cost: ${cost}");
     }
 
-    private void ShowPrice()
+    private async Task ShowPriceAsync()
     {
-        Vehicle? vehicle = AskForVehicle();
+        Vehicle? vehicle = await AskForVehicleAsync();
+        if (vehicle == null) return;
 
-        if (vehicle == null || !TryAskForDays(out int days))
-        {
-            return;
-        }
+        int? days = InputHelper.AskPositiveInt("Number of rental days: ");
+        if (days == null) return;
 
-        decimal cost = _rentalService.CalculateCost(vehicle, days);
+        decimal cost = _rentalService.CalculateCost(vehicle, days.Value);
         Console.WriteLine($"Estimated rental cost for {days} days: ${cost}");
     }
 
@@ -125,11 +119,12 @@ public class UserMenu
         }
     }
 
-    private Vehicle? AskForVehicle()
+    private async Task<Vehicle?> AskForVehicleAsync()
     {
-        Console.Write("Enter the vehicle ID or name: ");
-        string search = Console.ReadLine() ?? "";
-        Vehicle? vehicle = _vehicleService.FindVehicle(search);
+        int? id = InputHelper.AskPositiveInt("Vehicle ID: ");
+        if (id == null) return null;
+
+        Vehicle? vehicle = await _vehicleService.GetByIdAsync(id.Value);
 
         if (vehicle == null)
         {
@@ -137,18 +132,5 @@ public class UserMenu
         }
 
         return vehicle;
-    }
-
-    private bool TryAskForDays(out int days)
-    {
-        Console.Write("Enter number of rental days: ");
-
-        if (!int.TryParse(Console.ReadLine(), out days) || days <= 0)
-        {
-            Console.WriteLine("Please enter a valid number of days.");
-            return false;
-        }
-
-        return true;
     }
 }
