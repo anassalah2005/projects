@@ -80,6 +80,28 @@ public class VehicleService : IVehicleService
         await context.SaveChangesAsync();
         return true;
     }
+
+    public async Task<bool> UpdatePriceAsync(int id, decimal pricePerDay)
+    {
+        if (!Vehicle.IsValidPrice(pricePerDay))
+        {
+            return false;
+        }
+
+        using var context = new AppDbContext();
+
+        Vehicle? vehicle = await context.Vehicles.FindAsync(id);
+
+        if (vehicle == null)
+        {
+            return false;
+        }
+
+        vehicle.ChangePrice(pricePerDay);
+        await context.SaveChangesAsync();
+        return true;
+    }
+
     // ===== Delete =====
     public async Task<bool> RemoveAsync(int id)
     {

@@ -45,6 +45,17 @@ public abstract class Vehicle
     {
         Status = status;
     }
+
+    public void ChangePrice(decimal pricePerDay)
+    {
+        if (!IsValidPrice(pricePerDay))
+        {
+            throw new ArgumentException("Price per day is out of range.");
+        }
+
+        PricePerDay = pricePerDay;
+    }
+
     public void Delete()
     {
         IsDeleted = true;

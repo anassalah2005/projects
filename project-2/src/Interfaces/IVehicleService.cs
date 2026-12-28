@@ -9,5 +9,6 @@ public interface IVehicleService
     Task<bool> PlateExistsAsync(string plateNumber);
     Task AddAsync(Vehicle vehicle);
     Task<bool> UpdateStatusAsync(int id, VehicleStatus status);
+    Task<bool> UpdatePriceAsync(int id, decimal pricePerDay);
     Task<bool> RemoveAsync(int id);
 }

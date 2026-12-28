@@ -22,9 +22,10 @@ public class ManagerMenu
             Console.WriteLine("2. Display All Vehicles");
             Console.WriteLine("3. Search for Vehicle");
             Console.WriteLine("4. Update Vehicle Status");
-            Console.WriteLine("5. Remove Vehicle");
-            Console.WriteLine("6. Revenue Report");
-            Console.WriteLine("7. Back");
+            Console.WriteLine("5. Update Vehicle Price");
+            Console.WriteLine("6. Remove Vehicle");
+            Console.WriteLine("7. Revenue Report");
+            Console.WriteLine("8. Back");
             Console.Write("Choose an option: ");
 
             string? input = Console.ReadLine();
@@ -46,9 +47,10 @@ public class ManagerMenu
                 case 2: await VehicleListScreen.ShowAsync(_vehicleService); break;
                 case 3: await SearchAsync(); break;
                 case 4: await UpdateStatusAsync(); break;
-                case 5: await RemoveAsync(); break;
-                case 6: await ShowRevenueAsync(); break;
-                case 7: running = false; break;
+                case 5: await UpdatePriceAsync(); break;
+                case 6: await RemoveAsync(); break;
+                case 7: await ShowRevenueAsync(); break;
+                case 8: running = false; break;
                 default: Console.WriteLine("Invalid choice!"); break;
             }
         } while (running);
@@ -129,6 +131,28 @@ public class ManagerMenu
 
         bool updated = await _vehicleService.UpdateStatusAsync(id.Value, status);
         Console.WriteLine(updated ? "Status updated." : "Could not update the status.");
+    }
+
+    private async Task UpdatePriceAsync()
+    {
+        int? id = InputHelper.AskPositiveInt("Vehicle ID: ");
+        if (id == null) return;
+
+        Vehicle? vehicle = await _vehicleService.GetByIdAsync(id.Value);
+
+        if (vehicle == null)
+        {
+            Console.WriteLine("Vehicle not found!");
+            return;
+        }
+
+        Console.WriteLine($"{vehicle.Name}: current price is ${vehicle.PricePerDay} per day.");
+
+        decimal? price = InputHelper.AskPrice("New price per day: ");
+        if (price == null) return;
+
+        bool updated = await _vehicleService.UpdatePriceAsync(id.Value, price.Value);
+        Console.WriteLine(updated ? "Price updated." : "Could not update the price.");
     }
 
     private async Task RemoveAsync()
