@@ -9,12 +9,15 @@ public class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
     {
         builder.HasKey(v => v.ID);
 
+        builder.HasQueryFilter(v => !v.IsDeleted);
+
         builder.Property(v => v.PlateNumber)
             .IsRequired()
             .HasMaxLength(15);
 
         builder.HasIndex(v => v.PlateNumber)
-            .IsUnique();
+            .IsUnique()
+            .HasFilter("[IsDeleted] = 0");
 
         builder.Property(v => v.Name)
             .IsRequired()

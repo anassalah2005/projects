@@ -8,6 +8,7 @@ public abstract class Vehicle
     public string Name { get; private set; }
     public decimal PricePerDay { get; private set; }
     public VehicleStatus Status { get; private set; }
+    public bool IsDeleted { get; private set; }
 
     protected Vehicle(string name, string plateNumber, decimal pricePerDay)
     { 
@@ -36,6 +37,10 @@ public abstract class Vehicle
     public void ChangeStatus(VehicleStatus status)
     {
         Status = status;
+    }
+    public void Delete()
+    {
+        IsDeleted = true;
     }
 
     public virtual decimal CalculateRentalCost(int days)

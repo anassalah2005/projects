@@ -83,11 +83,8 @@ public class VehicleService : IVehicleService
         {
             return false;
         }
-        if (await context.Rentals.AnyAsync(r => r.VehicleId == id))
-        {
-            return false;
-        }
-        context.Vehicles.Remove(vehicle);
+
+        vehicle.Delete();
         await context.SaveChangesAsync();
         return true;
     }
