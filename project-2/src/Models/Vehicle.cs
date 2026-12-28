@@ -10,7 +10,7 @@ public abstract class Vehicle
     public VehicleStatus Status { get; private set; }
     public bool IsDeleted { get; private set; }
 
-    protected Vehicle(string name, string plateNumber, decimal pricePerDay)
+        protected Vehicle(string plateNumber, string name, decimal pricePerDay)
     { 
         if (string.IsNullOrWhiteSpace(name))
         {
