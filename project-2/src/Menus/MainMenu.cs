@@ -12,7 +12,7 @@ public class MainMenu
         _vehicleService = vehicleService;
         _rentalService = rentalService;
         _customerService = customerService;
-        _managerMenu = new ManagerMenu(vehicleService);
+        _managerMenu = new ManagerMenu(vehicleService, rentalService);
     }
 
     public async Task ShowAsync()

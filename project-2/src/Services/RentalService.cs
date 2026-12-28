@@ -64,4 +64,22 @@ public class RentalService : IRentalService
         await transaction.CommitAsync();
         return true;
     }
+
+    public async Task<List<RevenueByType>> GetRevenueByTypeAsync()
+    {
+        using var context = new AppDbContext();
+
+        // The grouping and totals run in SQL Server, not in memory.
+        return await context.RentalDetails
+            .GroupBy(r => r.VehicleType)
+            .OrderByDescending(g => g.Sum(r => r.TotalCost))
+            .Select(g => new RevenueByType
+            {
+                VehicleType = g.Key,
+                RentalCount = g.Count(),
+                TotalDays = g.Sum(r => r.Days),
+                Revenue = g.Sum(r => r.TotalCost)
+            })
+            .ToListAsync();
+    }
 }

@@ -58,6 +58,27 @@ namespace CarRentalApp.Data.Migrations
                     b.ToTable("Rentals");
                 });
 
+            modelBuilder.Entity("CarRentalApp.RentalDetail", b =>
+                {
+                    b.Property<int>("Days")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RentalId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("VehicleType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("vw_RentalDetails", (string)null);
+                });
+
             modelBuilder.Entity("CarRentalApp.User", b =>
                 {
                     b.Property<int>("ID")

@@ -3,10 +3,12 @@ namespace CarRentalApp;
 public class ManagerMenu
 {
     private readonly IVehicleService _vehicleService;
+    private readonly IRentalService _rentalService;
 
-    public ManagerMenu(IVehicleService vehicleService)
+    public ManagerMenu(IVehicleService vehicleService, IRentalService rentalService)
     {
         _vehicleService = vehicleService;
+        _rentalService = rentalService;
     }
 
     public async Task ShowAsync()
@@ -21,7 +23,8 @@ public class ManagerMenu
             Console.WriteLine("3. Search for Vehicle");
             Console.WriteLine("4. Update Vehicle Status");
             Console.WriteLine("5. Remove Vehicle");
-            Console.WriteLine("6. Back");
+            Console.WriteLine("6. Revenue Report");
+            Console.WriteLine("7. Back");
             Console.Write("Choose an option: ");
 
             string? input = Console.ReadLine();
@@ -44,7 +47,8 @@ public class ManagerMenu
                 case 3: await SearchAsync(); break;
                 case 4: await UpdateStatusAsync(); break;
                 case 5: await RemoveAsync(); break;
-                case 6: running = false; break;
+                case 6: await ShowRevenueAsync(); break;
+                case 7: running = false; break;
                 default: Console.WriteLine("Invalid choice!"); break;
             }
         } while (running);
@@ -139,6 +143,26 @@ public class ManagerMenu
 
         bool removed = await _vehicleService.RemoveAsync(id.Value);
         Console.WriteLine(removed ? "Vehicle removed." : "Not found, or the vehicle is rented.");
+    }
+
+    private async Task ShowRevenueAsync()
+    {
+        List<RevenueByType> report = await _rentalService.GetRevenueByTypeAsync();
+
+        Console.WriteLine("\n===== REVENUE BY VEHICLE TYPE =====");
+
+        if (report.Count == 0)
+        {
+            Console.WriteLine("No rentals yet.");
+        }
+
+        foreach (RevenueByType row in report)
+        {
+            Console.WriteLine($"{row.VehicleType}: {row.RentalCount} rentals, " +
+                $"{row.TotalDays} days, ${row.Revenue}");
+        }
+
+        InputHelper.Pause();
     }
 
     private static void Print(List<Vehicle> vehicles)
