@@ -2,6 +2,8 @@ namespace CarRentalApp;
 
 public abstract class Vehicle
 {
+    public const decimal MinPricePerDay = 1m;
+    public const decimal MaxPricePerDay = 1000000m;
 
     public int ID { get; private set; }
     public string PlateNumber { get; private set; }
@@ -17,9 +19,9 @@ public abstract class Vehicle
             throw new ArgumentException("Vehicle name cannot be empty.");
         }
 
-        if (pricePerDay <= 0)
+        if (!IsValidPrice(pricePerDay))
         {
-            throw new ArgumentException("Price per day must be positive.");
+            throw new ArgumentException("Price per day is out of range.");
         }
         if (string.IsNullOrWhiteSpace(plateNumber))
         {
@@ -32,6 +34,11 @@ public abstract class Vehicle
         Name = name;
         PricePerDay = pricePerDay;
         Status = VehicleStatus.Available;
+    }
+
+    public static bool IsValidPrice(decimal value)
+    {
+        return value >= MinPricePerDay && value <= MaxPricePerDay;
     }
 
     public void ChangeStatus(VehicleStatus status)

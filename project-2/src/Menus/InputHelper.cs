@@ -30,8 +30,8 @@ public static class InputHelper
     public static decimal? AskPrice(string question)
     {
         string? input = Ask(question,
-            text => decimal.TryParse(text, out decimal price) && price > 0 && price <= 1000000,
-            "Please enter a price between 0 and 1000000.");
+            text => decimal.TryParse(text, out decimal price) && Vehicle.IsValidPrice(price),
+            $"Please enter a price between {Vehicle.MinPricePerDay} and {Vehicle.MaxPricePerDay}.");
 
         return input == null ? null : decimal.Parse(input);
     }
