@@ -12,6 +12,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.Name).IsRequired().HasMaxLength(100);
         builder.Property(u => u.PhoneNumber).IsRequired().HasMaxLength(11);
         builder.HasIndex(u => u.NationalId).IsUnique();
-        builder.Ignore(u => u.RentedVehicles);
+        
     }
 }

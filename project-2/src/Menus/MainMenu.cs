@@ -4,12 +4,14 @@ public class MainMenu
 {
     private readonly IVehicleService _vehicleService;
     private readonly IRentalService _rentalService;
+    private readonly ICustomerService _customerService;
     private readonly ManagerMenu _managerMenu;
 
-    public MainMenu(IVehicleService vehicleService, IRentalService rentalService)
+    public MainMenu(IVehicleService vehicleService, IRentalService rentalService, ICustomerService customerService)
     {
         _vehicleService = vehicleService;
         _rentalService = rentalService;
+        _customerService = customerService;
         _managerMenu = new ManagerMenu(vehicleService);
     }
 
@@ -75,7 +77,7 @@ public class MainMenu
             User.IsValidPhoneNumber, "Phone number must be 11 digits and start with 01.");
         if (phoneNumber == null) return;
 
-        User user = new User(nationalId, name, phoneNumber);
+        User user = await _customerService.GetOrCreateAsync(nationalId, name, phoneNumber);
 
         Console.WriteLine($"\nWelcome, {user.Name}!");
 

@@ -6,7 +6,8 @@ class Program
     {
         IVehicleService vehicleService = new VehicleService();
         IRentalService rentalService = new RentalService();
-        MainMenu mainMenu = new MainMenu(vehicleService, rentalService);
+        ICustomerService customerService = new CustomerService();
+        MainMenu mainMenu = new MainMenu(vehicleService, rentalService, customerService);
 
         await mainMenu.ShowAsync();
     }

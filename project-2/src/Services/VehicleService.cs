@@ -56,14 +56,14 @@ public class VehicleService : IVehicleService
     {
         if (status == VehicleStatus.Rented)
         {
-            return false;   // only a rental can set Rented
+            return false;
         }
 
         using var context = new AppDbContext();
 
         Vehicle? vehicle = await context.Vehicles.FindAsync(id);
 
-        if (vehicle == null)
+        if (vehicle == null || vehicle.Status == VehicleStatus.Rented)
         {
             return false;
         }
@@ -72,7 +72,6 @@ public class VehicleService : IVehicleService
         await context.SaveChangesAsync();
         return true;
     }
-
     // ===== Delete =====
     public async Task<bool> RemoveAsync(int id)
     {
@@ -84,7 +83,10 @@ public class VehicleService : IVehicleService
         {
             return false;
         }
-
+        if (await context.Rentals.AnyAsync(r => r.VehicleId == id))
+        {
+            return false;
+        }
         context.Vehicles.Remove(vehicle);
         await context.SaveChangesAsync();
         return true;

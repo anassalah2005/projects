@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+
 namespace CarRentalApp;
 
 public class RentalService : IRentalService
@@ -7,9 +9,10 @@ public class RentalService : IRentalService
         return vehicle.CalculateRentalCost(days);
     }
 
-    public async Task<decimal?> RentAsync(User customer, int vehicleId, int days)
+    public async Task<decimal?> RentAsync(int customerId, int vehicleId, int days)
     {
         using var context = new AppDbContext();
+        using var transaction = await context.Database.BeginTransactionAsync();
 
         Vehicle? vehicle = await context.Vehicles.FindAsync(vehicleId);
 
@@ -18,10 +21,47 @@ public class RentalService : IRentalService
             return null;
         }
 
-        vehicle.ChangeStatus(VehicleStatus.Rented);
-        await context.SaveChangesAsync();
+        decimal cost = CalculateCost(vehicle, days);
 
-        customer.AddRentedVehicle(vehicle);
-        return CalculateCost(vehicle, days);
+        vehicle.ChangeStatus(VehicleStatus.Rented);
+        context.Rentals.Add(new Rental(customerId, vehicleId, days, cost));
+
+        await context.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return cost;
+    }
+
+    public async Task<List<Rental>> GetActiveRentalsAsync(int customerId)
+    {
+        using var context = new AppDbContext();
+
+        return await context.Rentals
+            .AsNoTracking()
+            .Include(r => r.Vehicle)
+            .Where(r => r.CustomerId == customerId && r.ReturnedAt == null)
+            .OrderBy(r => r.RentedAt)
+            .ToListAsync();
+    }
+
+    public async Task<bool> ReturnAsync(int customerId, int rentalId)
+    {
+        using var context = new AppDbContext();
+        using var transaction = await context.Database.BeginTransactionAsync();
+
+         Rental? rental = await context.Rentals
+            .Include(r => r.Vehicle)
+            .FirstOrDefaultAsync(r => r.ID == rentalId && r.CustomerId == customerId);
+
+        if (rental == null || rental.ReturnedAt != null)
+        {
+            return false;
+        }
+
+        rental.Return();
+        rental.Vehicle.ChangeStatus(VehicleStatus.Available);
+
+        await context.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return true;
     }
 }

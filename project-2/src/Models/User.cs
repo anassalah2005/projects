@@ -2,7 +2,6 @@ namespace CarRentalApp;
 
 public class User
 {
-    private readonly List<Vehicle> _rentedVehicles = new List<Vehicle>();
     public int ID { get; private set; }
     public string NationalId { get; private set; }
     public string Name { get; private set; }
@@ -20,16 +19,6 @@ public class User
         PhoneNumber = phoneNumber;
     }
 
-    public IReadOnlyList<Vehicle> RentedVehicles
-    {
-        get { return _rentedVehicles; }
-    }
-
-    public void AddRentedVehicle(Vehicle vehicle)
-    {
-        _rentedVehicles.Add(vehicle);
-    }
-
     public static bool IsValidNationalId(string value)
     {
         return value.Length == 14 && value.All(char.IsAsciiDigit);
@@ -37,7 +26,7 @@ public class User
 
     public static bool IsValidName(string value)
     {
-        return !string.IsNullOrWhiteSpace(value);
+        return !string.IsNullOrWhiteSpace(value) && value.Length <= 100;
     }
 
     public static bool IsValidPhoneNumber(string value)
