@@ -43,7 +43,7 @@ public class ManagerMenu
             switch (choice)
             {
                 case 1: await AddVehicleAsync(); break;
-                case 2: await ShowAllAsync(); break;
+                case 2: await VehicleListScreen.ShowAsync(_vehicleService); break;
                 case 3: await SearchAsync(); break;
                 case 4: await UpdateStatusAsync(); break;
                 case 5: await RemoveAsync(); break;
@@ -99,11 +99,6 @@ public class ManagerMenu
         await _vehicleService.AddAsync(vehicle);
         Console.WriteLine("Vehicle added successfully!");
         InputHelper.Pause();
-    }
-
-    private async Task ShowAllAsync()
-    {
-        Print(await _vehicleService.GetAllAsync());
     }
 
     private async Task SearchAsync()

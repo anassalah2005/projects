@@ -5,14 +5,22 @@ namespace CarRentalApp;
 public class VehicleService : IVehicleService
 {
     // ===== Read =====
-    public async Task<List<Vehicle>> GetAllAsync()
+    public async Task<List<Vehicle>> GetPageAsync(int page, int size)
     {
         using var context = new AppDbContext();
 
         return await context.Vehicles
             .AsNoTracking()
             .OrderBy(v => v.ID)
+            .Paginate(page, size)
             .ToListAsync();
+    }
+
+    public async Task<int> CountAsync()
+    {
+        using var context = new AppDbContext();
+
+        return await context.Vehicles.CountAsync();
     }
 
     public async Task<List<Vehicle>> SearchAsync(string text)

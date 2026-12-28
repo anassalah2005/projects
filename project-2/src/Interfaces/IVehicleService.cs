@@ -2,7 +2,8 @@ namespace CarRentalApp;
 
 public interface IVehicleService
 {
-    Task<List<Vehicle>> GetAllAsync();
+    Task<List<Vehicle>> GetPageAsync(int page, int size);
+    Task<int> CountAsync();
     Task<List<Vehicle>> SearchAsync(string text);
     Task<Vehicle?> GetByIdAsync(int id);
     Task<bool> PlateExistsAsync(string plateNumber);

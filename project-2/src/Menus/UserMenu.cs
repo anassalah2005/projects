@@ -43,7 +43,7 @@ public class UserMenu
 
             switch (choice)
             {
-                case 1: await ShowVehiclesAsync(); break;
+                case 1: await VehicleListScreen.ShowAsync(_vehicleService); break;
                 case 2: await RentVehicleAsync(); break;
                 case 3: await ShowPriceAsync(); break;
                 case 4: await ShowRentalsAsync(); break;
@@ -52,24 +52,6 @@ public class UserMenu
                 default: Console.WriteLine("Invalid choice!"); break;
             }
         } while (running);
-    }
-
-    private async Task ShowVehiclesAsync()
-    {
-        List<Vehicle> vehicles = await _vehicleService.GetAllAsync();
-
-        if (vehicles.Count == 0)
-        {
-            Console.WriteLine("No vehicles available.");
-        }
-
-        foreach (Vehicle vehicle in vehicles)
-        {
-            Console.WriteLine();
-            vehicle.DisplayInfo();
-        }
-
-        InputHelper.Pause();
     }
 
     private async Task RentVehicleAsync()
