@@ -26,7 +26,7 @@ public abstract class Vehicle
 
         if (!IsValidPrice(pricePerDay))
         {
-            throw new ArgumentException("Price per day is out of range.");
+            throw new ArgumentException("Price per day is not valid.");
         }
         if (string.IsNullOrWhiteSpace(plateNumber))
         {
@@ -47,9 +47,11 @@ public abstract class Vehicle
         return value.Length <= 100 && value.Any(char.IsLetter);
     }
 
+    // The database keeps 2 decimal places, so a price with more is refused, not rounded.
     public static bool IsValidPrice(decimal value)
     {
-        return value >= MinPricePerDay && value <= MaxPricePerDay;
+        return value >= MinPricePerDay && value <= MaxPricePerDay
+            && decimal.Round(value, 2) == value;
     }
 
     public void ChangeStatus(VehicleStatus status)
@@ -61,7 +63,7 @@ public abstract class Vehicle
     {
         if (!IsValidPrice(pricePerDay))
         {
-            throw new ArgumentException("Price per day is out of range.");
+            throw new ArgumentException("Price per day is not valid.");
         }
 
         PricePerDay = pricePerDay;

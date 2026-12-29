@@ -2,6 +2,8 @@ namespace CarRentalApp;
 
 public class Rental
 {
+    public const int MaxDays = 365;
+
     public int ID { get; private set; }
     public int CustomerId { get; private set; }
     public User Customer { get; private set; } = null!;
@@ -19,6 +21,11 @@ public class Rental
         Days = days;
         TotalCost = totalCost;
         RentedAt = DateTime.UtcNow;
+    }
+
+    public static bool IsValidDays(int value)
+    {
+        return value >= 1 && value <= MaxDays;
     }
 
     public void Return()

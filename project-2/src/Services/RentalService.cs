@@ -16,7 +16,7 @@ public class RentalService : IRentalService
 
         Vehicle? vehicle = await context.Vehicles.FindAsync(vehicleId);
 
-        if (vehicle == null || vehicle.Status != VehicleStatus.Available || days <= 0)
+        if (vehicle == null || vehicle.Status != VehicleStatus.Available || !Rental.IsValidDays(days))
         {
             return null;
         }

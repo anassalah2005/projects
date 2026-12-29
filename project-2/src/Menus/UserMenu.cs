@@ -65,7 +65,7 @@ public class UserMenu
             return;
         }
 
-        int? days = InputHelper.AskPositiveInt("Number of rental days: ");
+        int? days = InputHelper.AskRentalDays("Number of rental days: ");
         if (days == null) return;
 
         decimal? cost = await _rentalService.RentAsync(_user.ID, vehicle.ID, days.Value);
@@ -80,7 +80,7 @@ public class UserMenu
         Vehicle? vehicle = await AskForVehicleAsync();
         if (vehicle == null) return;
 
-        int? days = InputHelper.AskPositiveInt("Number of rental days: ");
+        int? days = InputHelper.AskRentalDays("Number of rental days: ");
         if (days == null) return;
 
         decimal cost = _rentalService.CalculateCost(vehicle, days.Value);
