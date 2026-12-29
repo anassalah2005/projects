@@ -2,7 +2,7 @@
 
 A C# console app for a car rental office. Customers see the vehicles, ask for a price, rent and return. The manager looks after the vehicles and sees the revenue. All data is saved in SQL Server.
 
-**Demo video:** link will be added here
+**Demo video:** [Watch the demo (2:45)](https://drive.google.com/file/d/1xvYQtLGpx3pdKZI_6XUhZnHBB2PtJ0wC/view)
 
 ## Team
 
