@@ -23,7 +23,17 @@ public class RentalService : IRentalService
 
         decimal cost = CalculateCost(vehicle, days);
 
-        vehicle.ChangeStatus(VehicleStatus.Rented);
+        // Check and change the status in one database command,
+        // so two customers cannot rent the same vehicle at the same moment.
+        int changed = await context.Vehicles
+            .Where(v => v.ID == vehicleId && v.Status == VehicleStatus.Available)
+            .ExecuteUpdateAsync(s => s.SetProperty(v => v.Status, VehicleStatus.Rented));
+
+        if (changed == 0)
+        {
+            return null;
+        }
+
         context.Rentals.Add(new Rental(customerId, vehicleId, days, cost));
 
         await context.SaveChangesAsync();
