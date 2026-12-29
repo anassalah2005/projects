@@ -6,17 +6,22 @@ public abstract class Vehicle
     public const decimal MaxPricePerDay = 1000000m;
 
     public int ID { get; private set; }
-    public string PlateNumber { get; private set; }
-    public string Name { get; private set; }
+    public string PlateNumber { get; private set; } = null!;
+    public string Name { get; private set; } = null!;
     public decimal PricePerDay { get; private set; }
     public VehicleStatus Status { get; private set; }
     public bool IsDeleted { get; private set; }
 
-        protected Vehicle(string plateNumber, string name, decimal pricePerDay)
+    // Used by EF Core when it reads saved rows, so old data is not checked again.
+    protected Vehicle()
+    {
+    }
+
+    protected Vehicle(string plateNumber, string name, decimal pricePerDay)
     { 
-        if (string.IsNullOrWhiteSpace(name))
+        if (!IsValidName(name))
         {
-            throw new ArgumentException("Vehicle name cannot be empty.");
+            throw new ArgumentException("Vehicle name must contain letters.");
         }
 
         if (!IsValidPrice(pricePerDay))
@@ -34,6 +39,12 @@ public abstract class Vehicle
         Name = name;
         PricePerDay = pricePerDay;
         Status = VehicleStatus.Available;
+    }
+
+    // Numbers are allowed next to letters, for example "BMW 320".
+    public static bool IsValidName(string value)
+    {
+        return value.Length <= 100 && value.Any(char.IsLetter);
     }
 
     public static bool IsValidPrice(decimal value)

@@ -70,7 +70,7 @@ public class MainMenu
         if (nationalId == null) return;
 
         string? name = InputHelper.Ask("Enter your name: ",
-            User.IsValidName, "Name cannot be empty.");
+            User.IsValidName, "Name must contain letters only, without numbers.");
         if (name == null) return;
 
         string? phoneNumber = InputHelper.Ask("Enter your phone number: ",

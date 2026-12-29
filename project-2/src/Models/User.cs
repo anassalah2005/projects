@@ -3,9 +3,14 @@ namespace CarRentalApp;
 public class User
 {
     public int ID { get; private set; }
-    public string NationalId { get; private set; }
-    public string Name { get; private set; }
-    public string PhoneNumber { get; private set; }
+    public string NationalId { get; private set; } = null!;
+    public string Name { get; private set; } = null!;
+    public string PhoneNumber { get; private set; } = null!;
+
+    // Used by EF Core when it reads saved rows, so old data is not checked again.
+    private User()
+    {
+    }
 
     public User(string nationalId, string name, string phoneNumber)
     {
@@ -26,7 +31,7 @@ public class User
 
     public static bool IsValidName(string value)
     {
-        return !string.IsNullOrWhiteSpace(value) && value.Length <= 100;
+        return value.Length <= 100 && value.Any(char.IsLetter) && !value.Any(char.IsDigit);
     }
 
     public static bool IsValidPhoneNumber(string value)

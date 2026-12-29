@@ -4,6 +4,10 @@ public class Sedan : Vehicle
 {
     public int NumberOfDoors { get; private set; }
 
+    private Sedan()
+    {
+    }
+
     public Sedan(string plateNumber, string name, decimal pricePerDay, int numberOfDoors)
         : base(plateNumber, name, pricePerDay)
     {

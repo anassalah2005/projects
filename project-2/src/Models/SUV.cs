@@ -4,6 +4,10 @@ public class SUV : Vehicle
 {
     public bool FourWheelDrive { get; private set; }
 
+    private SUV()
+    {
+    }
+
     public SUV(string plateNumber, string name, decimal pricePerDay, bool fourWheelDrive)
         : base(plateNumber, name, pricePerDay)
     {

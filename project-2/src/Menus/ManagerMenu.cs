@@ -74,7 +74,7 @@ public class ManagerMenu
         }
 
         string? name = InputHelper.Ask("Name: ",
-            text => text.Length > 0 && text.Length <= 100, "Name must be 1 to 100 characters.");
+            Vehicle.IsValidName, "Name must contain letters, for example BMW 320.");
         if (name == null) return;
 
         decimal? price = InputHelper.AskPrice("Price per day: ");
